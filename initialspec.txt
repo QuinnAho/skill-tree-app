@@ -1,0 +1,241 @@
+TrampoTree – Product & Technical Specification
+1. Overview
+
+TrampoTree is a progression-first social platform for action sports, starting with trampoline flipping. Unlike traditional social apps, it is centered around structured skill progression, where users unlock tricks by uploading proof of execution.
+
+The platform combines:
+
+A skill tree-based progression system
+A video-native personal archive
+A lightweight social layer
+A future coaching ecosystem (AI + human)
+
+The long-term vision is to become a multi-sport progression and coaching platform across disciplines like trampoline, snowboarding, and diving.
+
+2. Core Product Philosophy
+Progression-First
+The app is built around a skill tree, not a content feed.
+Every interaction ties back to learning, tracking, or improving skills.
+Video as Proof
+Users unlock skills by uploading clips of themselves landing tricks
+Each trick node becomes a living archive of attempts over time.
+Structured Growth
+Tricks exist in a branching progression system, from beginner to advanced
+This creates a visual roadmap of mastery, not random content.
+Multi-Sport by Design
+The system is fully data-driven, allowing new sports without code changes.
+Coaching-Ready
+Architecture anticipates:
+AI form analysis
+Human coaching marketplace
+3. MVP Scope
+Target
+Sport: Trampoline flips only
+Platform: iOS + Android (React Native + Expo)
+Backend: Supabase
+4. Core Features (MVP)
+4.1 Skill Tree System
+Predefined trick graph:
+Difficulty levels
+Categories (e.g., front, back, twist)
+Prerequisites between tricks
+Nodes unlock when:
+User uploads a clip
+Marks it as “landed”
+All prerequisites are satisfied
+4.2 Trick Recording
+Upload video from device
+Attach to specific trick
+Store in:
+Supabase Storage (video)
+Database (metadata)
+4.3 Personal Progress Tracking
+View:
+Unlocked tricks
+Locked tricks
+Progress breakdown by category
+Acts as:
+Skill tracker
+Personal archive
+4.4 Social Layer (Lightweight)
+Follow users
+Feed shows:
+Recent trick attempts
+Interactions:
+Likes
+Comments
+4.5 Video Library
+Each trick node contains:
+All user attempts over time
+Enables:
+Progress comparison
+Self-review
+5. Core User Flows
+Authentication
+Email/password via Supabase Auth
+Persistent sessions
+Basic profile (username, avatar)
+View Progression
+Fetch tricks filtered by sport
+Display:
+Locked vs unlocked state
+Grouped by difficulty/category
+Upload Attempt
+Select trick
+Upload video
+Mark as landed
+Save attempt record
+Unlock Logic
+If:
+Attempt marked landed
+All prerequisites unlocked
+→ Create unlock record
+Social Interaction
+Follow users
+View feed of attempts
+Like and comment
+6. Non-Goals (MVP)
+No AI coaching
+No payments or marketplace
+No real-time 3D rendering
+No multi-sport UI (backend supports it, UI does not yet)
+7. System Architecture
+7.1 High-Level Layers
+
+Three-layer architecture:
+
+Presentation Layer (UI)
+Domain Layer (business logic)
+Data Layer (Supabase)
+
+UI and 3D systems must remain fully decoupled.
+
+7.2 Frontend
+
+Stack
+
+React Native + Expo
+TypeScript
+React Navigation
+React Query
+
+Structure (feature-based)
+
+features/
+  auth/
+  tricks/
+  attempts/
+  social/
+  profile/
+
+Guidelines
+
+Thin UI components
+Centralized API modules
+No business logic in UI
+7.3 Backend (Supabase)
+
+Core Tables
+
+sports
+tricks
+trick_prereqs
+users
+trick_attempts
+user_trick_unlocks
+follows
+comments
+likes
+
+Key Constraints
+
+All tricks must reference sport_id
+RLS for data privacy
+Storage for videos
+7.4 Domain Logic
+
+Pure functions (no UI or DB dependencies):
+
+canUnlock(trick, userProgress)
+calculateCategoryBias(tricks, userProgress)
+suggestNextTricks(tricks, userProgress)
+8. Data Model Concepts
+Skill Tree
+Graph structure (nodes + edges)
+Nodes = tricks
+Edges = prerequisites
+Attempt
+Video + metadata
+Linked to:
+User
+Trick
+Unlock
+Represents:
+Verified skill completion
+9. 3D & Visual Direction
+MVP
+Minimal visuals:
+Mascot (optional humanoid)
+Simple progress UI
+Trick previews (video)
+Future Vision
+3D “Skill Tree Mountain”
+Users “climb” progression
+Monthly recap animations
+Rendered via:
+WebView + Three.js (or similar)
+10. Expansion Features
+Monthly recap
+Leaderboards
+Community skill trees
+Weakness detection (e.g., spins vs rails)
+Peer verification system
+11. Monetization Strategy
+Free Core App
+Premium Features
+
+AI Coaching
+
+Upload video → receive feedback
+Suggest next tricks
+
+Coaching Marketplace
+
+Paid feedback from coaches
+Platform takes % cut
+
+Storage Plans
+
+Free: limited clips
+Paid: higher quality + storage
+
+Skill Packs
+
+Specialized progression trees
+Future Revenue
+Brand partnerships
+Sponsored challenges
+Resort integrations
+12. Extensibility (Multi-Sport)
+
+To add a new sport:
+
+Insert into sports
+Add tricks
+Define prerequisites
+
+No code changes required.
+
+13. Design & System Principles
+Data-driven over hardcoded
+Separation of concerns
+Scalable progression logic
+Maintainable architecture
+Coaching as modular extension
+14. Future Modules
+AI Coaching System
+Coaching Marketplace (Stripe)
+Edge processing for video analysis
+15. Summary
+
+TrampoTree is not a content app—it is a structured progression engine for real-world skill development, using video proof, graph-based learning paths, and future coaching integration to turn action sports into measurable, trackable growth systems.
