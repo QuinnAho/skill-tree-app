@@ -72,14 +72,7 @@ Before starting implementation, apply these revisions identified during spec ana
 
 ### Priority 1 (Must Complete Tonight)
 
-1. [ ] **Apply spec revisions (punch list above)**
-   - Spec: All three specs in `.claude/specs/`
-   - Acceptance criteria:
-     - [ ] All revision items above are applied to the respective spec files
-     - [ ] CLAUDE.md `canUnlock` signature updated to 3-arg version
-     - [ ] No conflicting information between CLAUDE.md and specs
-   - Tests required: No (documentation only)
-   - Estimated complexity: Low
+1. [x] **Apply spec revisions (punch list above)** — DONE (Codex session 20260326_021340, verified by test-spec-revisions.ps1)
 
 2. [ ] **FEAT-001 Task 1-3: Expo scaffolding + directory structure + linting**
    - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
