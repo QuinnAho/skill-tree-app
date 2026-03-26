@@ -6,8 +6,8 @@ This file is updated by Codex after each task and read by Claude each morning. I
 
 ## Last Updated
 <!-- Codex updates this automatically -->
-- **Timestamp**: 2026-03-26 02:30:23
-- **Session ID**: 20260326_022851
+- **Timestamp**: 2026-03-26 03:31:00
+- **Session ID**: 20260326_025225
 - **Total runtime**: N/A
 
 ---
@@ -19,26 +19,27 @@ This file is updated by Codex after each task and read by Claude each morning. I
 
 | Task | Commit | Tests | Notes |
 |------|--------|-------|-------|
-| (none yet) | - | - | - |
+| FEAT-001 Task 4-8 (partial) | Uncommitted | `npm test` | Added Supabase config, migration, seed data, and DAG validation script; live `supabase db reset` and RLS verification blocked by missing tooling |
 
 ### Tasks Blocked
 <!-- Tasks that couldn't be completed -->
 
 | Task | Blocker | Attempted Solutions |
 |------|---------|---------------------|
-| FEAT-001 Task 1-3: Expo scaffolding + directory structure + linting | Offline npm environment has no cached `expo` or `typescript` packages, so the required toolchain cannot be installed or executed. | Read `.claude/specs/feat-001-bootstrap-data-layer.md` and `CLAUDE.md`; confirmed `NPM_CONFIG_OFFLINE=true`; `npm view expo version`, `npx expo --version`, and `npx tsc --version` all failed with `ENOTCACHED`; verified `expo`, `tsc` are not globally installed. |
+| FEAT-001 Task 1-3 (RESOLVED) | Offline npm resolved by Claude pre-installing deps | Claude scaffolded Expo project and ran npm install with full network access |
+| FEAT-001 Task 4-8 | `supabase` CLI and Docker are unavailable in this environment, so `supabase db reset` and live RLS tests cannot run | Implemented static Jest coverage for schema, policies, seed data, and DAG validation; verified `npm test` passes |
 
 ### Tasks Remaining
 <!-- Tasks not attempted due to time/rate limits -->
 
-- FEAT-001 Task 1-3: Expo scaffolding + directory structure + linting
+- FEAT-001 Task 4-8: Supabase schema + RLS + seed data (live verification pending environment)
 
 ---
 
 ## Quality Gate Results
 
 ### Mechanical Gates (Last Run)
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] Linter clean
 - [ ] Type checking passes
 - [ ] Coverage threshold met
@@ -47,7 +48,8 @@ This file is updated by Codex after each task and read by Claude each morning. I
 ### Issues Detected
 <!-- Any warnings or issues from quality gates -->
 
-- Environment blocker: npm is running in offline-only mode and the cache does not contain `expo` or `typescript`, so scaffold/test/lint/typecheck commands for FEAT-001 Task 1-3 cannot run.
+- Environment blocker: `supabase` CLI and Docker are not installed, so `supabase db reset` and authenticated RLS integration tests cannot run locally.
+- Residual cleanup: `scripts/validate-seed-dag.mjs` remains on disk after a rename failure, but the active test suite uses `scripts/validate-seed-dag.cjs`.
 
 ---
 
@@ -68,16 +70,16 @@ git log --oneline --since="12 hours ago"
 ### Questions for Human
 <!-- Codex may leave questions here that require human judgment -->
 
-- Provide a repo-local dependency snapshot (`node_modules`/lockfile with cached packages) or disable offline-only npm so Expo and TypeScript can be installed before retrying FEAT-001 Task 1-3.
+- Install Supabase CLI and Docker, then run `supabase start` and `supabase db reset` to execute the real migration and RLS acceptance checks for FEAT-001 Task 4-8.
 
 ---
 
 ## Metrics
 
 ### This Session
-- Tasks attempted: 1
+- Tasks attempted: 2
 - Tasks completed: 0
-- Tasks blocked: 1
+- Tasks blocked: 2
 - Total commits: 0
 - Tokens used: 0
 - Rate limit hits: 0
@@ -112,3 +114,6 @@ git log --oneline --since="12 hours ago"
 
 [2026-03-26 02:28:51] Session 20260326_022851 started
 [2026-03-26 02:30:23] Task 'FEAT-001 Task 1-3: Expo scaffolding + directory structure + linting' blocked: npm offline-only environment has no cached expo/typescript toolchain
+
+[2026-03-26 02:52:26] Session 20260326_025225 started
+[2026-03-26 03:31:00] Task 'FEAT-001 Task 4-8: Supabase schema + RLS + seed data' blocked: supabase CLI and Docker are unavailable for `supabase db reset` and live RLS verification

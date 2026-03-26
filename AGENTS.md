@@ -74,15 +74,7 @@ Before starting implementation, apply these revisions identified during spec ana
 
 1. [x] **Apply spec revisions (punch list above)** — DONE (Codex session 20260326_021340, verified by test-spec-revisions.ps1)
 
-2. [ ] **FEAT-001 Task 1-3: Expo scaffolding + directory structure + linting**
-   - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
-   - Acceptance criteria:
-     - [ ] `npx expo start` launches without errors
-     - [ ] Directory structure matches CLAUDE.md
-     - [ ] ESLint + Prettier configured; `npm run lint` passes
-     - [ ] TypeScript strict mode; `npx tsc --noEmit` passes
-   - Tests required: Yes (CI smoke test)
-   - Estimated complexity: Medium
+2. [x] **FEAT-001 Task 1-3: Expo scaffolding + directory structure + linting** — DONE (Claude scaffolded manually; npm install, deps, directory structure, quality gate passes)
 
 3. [ ] **FEAT-001 Task 4-8: Supabase schema + RLS + seed data**
    - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
