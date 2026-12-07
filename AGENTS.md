@@ -40,11 +40,11 @@ Before starting implementation, apply these revisions identified during spec ana
 
 ### FEAT-001 Revisions
 
-- [ ] Add `CHECK (trick_id != prereq_id)` to `trick_prereqs` table in schema SQL
-- [ ] Clarify username collection at sign-up: username field in sign-up form, passed via `options.data.username`, trigger reads from `raw_user_meta_data`
-- [ ] Pin exact trick count (e.g., 18) instead of "15-20" range for deterministic AC3
-- [ ] Add `attempt-videos` Supabase Storage bucket creation to migration or seed
-- [ ] Add DAG validation query/script for seed-time cycle detection
+- [x] Add `CHECK (trick_id != prereq_id)` to `trick_prereqs` table in schema SQL — DONE (03d8803)
+- [x] Clarify username collection at sign-up — DONE (trigger reads `raw_user_meta_data ->> 'username'`)
+- [x] Pin exact trick count (18) — DONE (seed has exactly 18 tricks)
+- [x] Add `attempt-videos` Supabase Storage bucket creation to migration — DONE (03d8803)
+- [x] Add DAG validation script for seed-time cycle detection — DONE (`scripts/validate-seed-dag.cjs`)
 - [ ] Add CI smoke test for AC1 (e.g., `npx expo export --platform web`) instead of manual-only
 
 ### FEAT-002 Revisions
@@ -72,32 +72,62 @@ Before starting implementation, apply these revisions identified during spec ana
 
 ### Priority 1 (Must Complete Tonight)
 
-1. [x] **Apply spec revisions (punch list above)** — DONE (Codex session 20260326_021340, verified by test-spec-revisions.ps1)
+1. [x] **Apply spec revisions (punch list above)** — DONE (Codex session 20260326_021340)
 
-2. [x] **FEAT-001 Task 1-3: Expo scaffolding + directory structure + linting** — DONE (Claude scaffolded manually; npm install, deps, directory structure, quality gate passes)
+2. [x] **FEAT-001 Task 4-8: Supabase schema + RLS + seed data** — DONE (03d8803)
+   - Schema, RLS, seed, trigger, DAG validation all verified by morning review
+   - Live `supabase db reset` verification deferred until Docker is available
 
-3. [ ] **FEAT-001 Task 4-8: Supabase schema + RLS + seed data**
-   - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
+3. [ ] **Scaffolding cleanup (morning review finding)**
+   - **Context**: Expo template was used as-is. Morning review found AC1 not met and directory structure diverged from CLAUDE.md. This task fixes it.
+   - **Directory structure decision**: Keep `app/` at project root (Expo Router convention). Use `src/` for non-routing code (`features/`, `lib/`, `components/`). This overrides CLAUDE.md's `src/app/` — Expo Router expects `app/` at root.
    - Acceptance criteria:
-     - [ ] `supabase db reset` creates all 9 tables + Storage bucket
-     - [ ] RLS enabled on all tables; unauthorized access blocked
-     - [ ] Seed data loads: 1 sport, 18 tricks, prereq DAG (no cycles)
-     - [ ] `CHECK (trick_id != prereq_id)` on `trick_prereqs`
-     - [ ] Profile creation trigger works on auth.user insert
-   - Tests required: Yes (migration test, RLS tests, DAG validation)
-   - Estimated complexity: Medium
-
-4. [ ] **FEAT-001 Task 9-10: Supabase client + type generation**
-   - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
-   - Acceptance criteria:
-     - [ ] Supabase client singleton in `src/lib/supabase.ts` with SecureStore
-     - [ ] Generated types in `src/lib/types.ts` match schema
-     - [ ] `.env.example` documents required variables
-   - Tests required: Yes (client connection test)
+     - [ ] Delete Expo template boilerplate files:
+       - `components/EditScreenInfo.tsx`
+       - `components/StyledText.tsx`
+       - `components/Themed.tsx`
+       - `components/useClientOnlyValue.ts`
+       - `components/useClientOnlyValue.web.ts`
+       - `components/useColorScheme.ts`
+       - `components/useColorScheme.web.ts`
+       - `components/ExternalLink.tsx`
+       - `constants/Colors.ts`
+       - `app/modal.tsx`
+       - `app/+html.tsx`
+       - `app/+not-found.tsx`
+     - [ ] Rename tabs to match spec: `app/(tabs)/index.tsx` → `tree.tsx`, `app/(tabs)/two.tsx` → `feed.tsx`, add `profile.tsx`
+     - [ ] Update `app/(tabs)/_layout.tsx`: 3 tabs (Tree, Feed, Profile) with appropriate icons, remove template imports (`Colors`, `useColorScheme`, `useClientOnlyValue`, modal link)
+     - [ ] Update `app/_layout.tsx`: remove modal route, remove SpaceMono font loading (not needed), remove template `useColorScheme` import
+     - [ ] Create empty directory stubs: `src/features/auth/`, `src/features/tricks/`, `src/features/attempts/`, `src/features/social/`, `src/features/profile/`, `src/lib/`, `src/components/`
+     - [ ] Delete duplicate DAG validator: `scripts/validate-seed-dag.mjs` (keep `.cjs` which tests use)
+     - [ ] All existing tests still pass
+   - Tests required: Existing tests must pass
    - Estimated complexity: Low
 
-5. [ ] **FEAT-001 Task 11: Domain logic pure functions (TDD)**
+4. [ ] **Schema minor fixes (morning review finding)**
+   - Acceptance criteria:
+     - [ ] Add `CHECK (follower_id <> following_id)` to `follows` table (prevent self-follow, same pattern as `trick_prereqs`)
+     - [ ] Add Supabase Storage RLS policies for `attempt-videos` bucket:
+       - Authenticated users can INSERT to path `{user_id}/*`
+       - Authenticated users can SELECT their own files
+       - Public read not allowed (use signed URLs)
+     - [ ] All existing tests still pass
+   - Tests required: Update `schema.test.js` to verify new constraint and storage policies
+   - Estimated complexity: Low
+
+5. [ ] **FEAT-001 Task 9-10: Supabase client + type generation**
    - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
+   - **Important path note**: Put files in `src/lib/supabase.ts` and `src/lib/types.ts` (under `src/`, not project root)
+   - Acceptance criteria:
+     - [ ] Supabase client singleton in `src/lib/supabase.ts` with `expo-secure-store` for token storage
+     - [ ] Generated types in `src/lib/types.ts` match schema
+     - [ ] `.env.example` already exists — verify it documents all required variables
+   - Tests required: Yes (client instantiation test)
+   - Estimated complexity: Low
+
+6. [ ] **FEAT-001 Task 11: Domain logic pure functions (TDD)**
+   - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
+   - **Important path note**: Put files in `src/features/tricks/domain-logic.ts` and `src/features/tricks/domain-logic.test.ts`
    - Acceptance criteria:
      - [ ] `canUnlock(trick, prereqs, userUnlocks)` — correct for all cases
      - [ ] `buildTrickGraph(tricks, prereqs)` — returns valid adjacency list
@@ -107,19 +137,20 @@ Before starting implementation, apply these revisions identified during spec ana
    - Tests required: Yes (write tests FIRST)
    - Estimated complexity: Medium
 
-6. [ ] **FEAT-001 Task 12-15: Auth flow + tab shell + integration test**
+7. [ ] **FEAT-001 Task 12-15: Auth flow + tab shell + integration test**
    - Spec: `.claude/specs/feat-001-bootstrap-data-layer.md`
+   - **Important path note**: Auth code goes in `src/features/auth/`. Auth screens go in `app/(auth)/`.
    - Acceptance criteria:
      - [ ] Sign up with email/password/username creates user + profile
      - [ ] Sign in, sign out work; session persists across restart
-     - [ ] Tab navigation shell: Tree, Feed, Profile (placeholders)
+     - [ ] Tab navigation shell: Tree, Feed, Profile (placeholder content)
      - [ ] Full integration: boot → sign up → see tabs → sign out
-   - Tests required: Yes (integration tests with Supabase local)
+   - Tests required: Yes (integration tests with Supabase local — if Docker unavailable, write static tests and flag for live verification)
    - Estimated complexity: High
 
 ### Priority 2 (If Time Permits)
 
-7. [ ] **FEAT-002 Task 1-5: Skill tree screen + trick detail**
+8. [ ] **FEAT-002 Task 1-5: Skill tree screen + trick detail**
    - Spec: `.claude/specs/feat-002-skill-tree-unlock.md`
    - Acceptance criteria:
      - [ ] Skill tree shows all tricks grouped by category
@@ -129,7 +160,7 @@ Before starting implementation, apply these revisions identified during spec ana
    - Tests required: Yes (component + integration tests)
    - Estimated complexity: Medium
 
-8. [ ] **FEAT-002 Task 6-13: Video upload + unlock flow + progress**
+9. [ ] **FEAT-002 Task 6-13: Video upload + unlock flow + progress**
    - Spec: `.claude/specs/feat-002-skill-tree-unlock.md`
    - Acceptance criteria:
      - [ ] Video picker selects mp4/mov from device library
